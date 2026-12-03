@@ -67,9 +67,29 @@ Les postes ont les **deux** DNS : si SRV-AD tombe, les utilisateurs continuent �
 
 > ℹ️ Le DHCP du VLAN 200 est assuré par le **pfSense** (`10.2.1.1`), pas par l'AD. Le rôle DHCP est installé sur SRV-AD mais n'a aucune étendue.
 
+## 5. Mise en place, étape par étape
+
+Le contrôleur de domaine SRV-AD (nom Windows `REDONE`) existait au départ, avec un annuaire presque vide. Le travail a consisté à organiser l'annuaire, à ranger les droits, à imposer les règles de sécurité à tous les postes et à ajouter un second contrôleur.
+
+**Étape 1 – Organiser l'annuaire.** Le script `ad-roles.ps1` crée une unité d'organisation (OU) par service, puis, pour chaque service, un groupe global `GG_` qui représente le métier et des groupes domaine local `DL_` qui représentent un droit précis (lecture ou modification d'un dossier). Chaque salarié est placé dans le groupe global de son service. On obtient 26 comptes actifs, 13 groupes globaux et 26 groupes domaine local.
+
+**Étape 2 – Créer le partage de fichiers.** `ad-partage.ps1` crée l'arborescence `C:\Partages`, avec un dossier par service, et ne donne les droits NTFS qu'aux groupes `DL_` : aucun droit n'est donné directement à une personne. `ad-smb.ps1` publie le partage, active l'**énumération basée sur l'accès** (un salarié ne voit que les dossiers auxquels il a droit) et le **chiffrement SMB** (les fichiers sont chiffrés pendant le transfert). `ad-strict.ps1` retire les droits hérités inutiles : même la Direction ne lit plus les dossiers des autres services. `ad-docs.ps1` dépose des documents de démonstration, comme la charte informatique.
+
+**Étape 3 – Monter le lecteur Z: automatiquement.** La GPO créée par `ad-gpo.ps1` connecte le partage sur la lettre Z: à chaque ouverture de session : l'utilisateur n'a rien à faire.
+
+**Étape 4 – Imposer les règles de sécurité par GPO.** `ad-rgpd.ps1` règle la politique de mots de passe (12 caractères minimum, comme le recommande la CNIL), le blocage du compte après 10 erreurs, le verrouillage de la session après 15 minutes d'inactivité, le message légal affiché avant la connexion et le masquage du dernier utilisateur connecté. `ad-gpo-bitlocker.ps1` oblige chaque machine chiffrée par BitLocker à enregistrer sa clé de récupération dans l'AD. `ad-wallpapers.ps1` et `ad-gpo-wallpaper.ps1` affichent un fond d'écran propre à chaque métier, grâce à un filtrage par groupe.
+
+**Étape 5 – Ajouter le second contrôleur de domaine.** SRV-AD2 (`10.2.1.9`) a été promu contrôleur du domaine `RedOne.local`, avec le rôle DNS. Les deux contrôleurs se recopient l'annuaire en permanence (réplication) : si l'un s'arrête, l'autre continue d'authentifier les utilisateurs.
+
+**Étape 6 – Joindre les postes au domaine.** POSTE-1 et POSTE-2 ont été joints au domaine, dont un par jonction hors ligne (`djoin`), puis rangés dans leur OU pour recevoir les GPO.
+
+**Comment vérifier :** sur un poste, `gpresult /r` liste les GPO appliquées ; une connexion avec un compte de chaque service montre que chacun ne voit que son dossier sur Z: ; `dcdiag` sur les contrôleurs ne doit signaler aucune erreur.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Fond d'écran par métier – Direction / DSI
 ![Fond d'écran Direction / DSI](captures/gpo_fond_admin.jpg)

@@ -59,6 +59,20 @@ Vérification : `openssl s_client -connect 192.168.100.210:443 -verify_ip 192.16
 - **Bannière SSH** sur les 4 serveurs Linux : usage professionnel, connexions journalisées, durées de conservation, contact du DPO.
 - **Message légal Windows** avant chaque ouverture de session (GPO).
 
+## 5. Mise en place, étape par étape
+
+**Étape 1 – Pare-feu des serveurs Linux.** `linux-firewall.sh` installe une politique nftables « tout refusé par défaut », puis ouvre seulement les ports nécessaires au rôle du serveur, et seulement pour les bonnes sources (par exemple, le port de l'agent Zabbix n'est ouvert qu'au serveur Zabbix).
+
+**Étape 2 – Pare-feu des machines Windows.** `ad-gpo-firewall.ps1` crée la GPO qui active le pare-feu Windows sur toutes les machines du domaine, ajoute les règles nécessaires (agents de supervision, sauvegarde) et déclare les exclusions de l'antivirus.
+
+**Étape 3 – Créer l'autorité de certification.** Le rôle AD CS a été installé sur SRV-AD pour créer l'autorité racine « RedOne-AC-Racine ». Son certificat public est diffusé à tous les postes par GPO : ils font donc confiance aux certificats qu'elle signe.
+
+**Étape 4 – Installer les certificats HTTPS.** Pour chaque serveur web (GLPI, Zabbix, Grafana, Wazuh), un certificat est demandé à l'autorité, puis installé avec `pki-installer-certificat.sh`. Le certificat public de l'autorité est publié dans `RedOne-AC-Racine.crt` ; aucune clé privée n'est dans le dépôt.
+
+**Étape 5 – Informer les utilisateurs.** `ssh-banniere.sh` affiche une bannière d'information à chaque connexion SSH ; côté Windows, le message légal est affiché par GPO avant l'ouverture de session.
+
+**Comment vérifier :** ouvrir une interface web depuis un poste du domaine : le cadenas s'affiche sans avertissement ; depuis une machine non autorisée, les ports fermés ne répondent pas.
+
 ## 📂 Scripts
 
 | Script | Rôle |

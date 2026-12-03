@@ -82,9 +82,31 @@ flowchart LR
 - Prometheus et Loki **ne sont pas joignables** depuis le réseau, seul Grafana l'est (pare-feu nftables) ;
 - conservation limitée : métriques 30 jours, journaux 30 jours, sauf le journal des connexions des visiteurs (1 an, obligation légale de l'AP2).
 
+## 6. Mise en place, étape par étape
+
+Les quatre outils sont installés sur le même serveur Debian, SRV-SUPERVISION (`10.2.1.3`, et `192.168.100.204` côté salle).
+
+**Étape 1 – Installer les outils.** Prometheus 2.53 (stockage des mesures), Loki 3.7 (stockage des journaux), Grafana Alloy 1.22 (collecte des journaux) et Grafana 13.3 (affichage). Sur chaque serveur Linux, `node_exporter` publie les mesures de la machine sur le port 9100.
+
+**Étape 2 – Configurer Prometheus.** `prometheus.yml` liste les machines à interroger toutes les 15 secondes, et `redone-alerts.yml` les règles d'alerte (serveur injoignable, disque presque plein…). Les mesures sont gardées 30 jours.
+
+**Étape 3 – Configurer Loki et Alloy.** `loki-config.yml` fixe la conservation des journaux à 30 jours, sauf le journal légal des visiteurs du routeur, gardé un an. `config.alloy` ouvre des ports de réception syslog : 5514 pour les alertes Wazuh, 5515 pour Veeam et 5516 pour le routeur, et lit aussi les journaux de ClamAV.
+
+**Étape 4 – Raccorder Grafana.** Trois sources de données sont déclarées : Prometheus, Loki et Zabbix (par son extension). Grafana peut ainsi afficher sur un même écran des mesures, des journaux et des problèmes Zabbix.
+
+**Étape 5 – Créer les tableaux de bord.** Ils sont générés par script (`gen_dashboard.py`, `gen_zabbix_dashboard.py`…) puis chargés automatiquement par Grafana depuis des fichiers JSON : ils peuvent être recréés à l'identique à tout moment. Le centre de supervision `redone-soc.json` est la page d'accueil.
+
+**Étape 6 – Créer les alertes.** Quatre règles d'alerte Grafana sont rangées dans le dossier « RedOne – Alertes » ; un bandeau en haut de la page d'accueil liste celles qui sont en cours.
+
+**Étape 7 – Sécuriser.** `https-rgpd.sh` passe Grafana (et Zabbix) en HTTPS avec un certificat de l'autorité interne et désactive l'accès anonyme.
+
+**Comment vérifier :** dans Prometheus, la page *Targets* montre toutes les cibles « UP » ; dans Grafana, la page d'accueil s'affiche avec un bandeau d'alertes vide quand tout va bien.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Le centre de supervision sécurité (page d'accueil)
 ![Centre de supervision sécurité](captures/grafana_soc_01_vue_ensemble.jpg)

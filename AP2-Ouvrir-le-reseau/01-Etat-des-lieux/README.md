@@ -20,3 +20,12 @@
 | Aucun journal envoyé, aucune supervision | Une attaque ou une panne passerait inaperçue | [03](../03-Supervision-du-routeur/README.md) |
 | **Horloge fausse de 18 min** | Les journaux seraient mal datés : impossible de reconstituer une attaque | [03](../03-Supervision-du-routeur/README.md) |
 | Aucune sauvegarde de la configuration | Un routeur détruit = toute la configuration à refaire de mémoire | [05](../05-Sauvegarde-de-la-configuration/README.md) |
+
+## Mise en place, étape par étape
+
+**Étape 1 – Se connecter au routeur.** Le routeur n'ayant encore aucune adresse ni aucun accès réseau, la seule porte d'entrée est le **câble console** (USB, 9600 bauds). Le script [`console-cisco.ps1`](../outils-console/console-cisco.ps1) ouvre cette liaison depuis le poste d'administration.
+
+**Étape 2 – Relever la configuration d'origine.** Les commandes `show version` (modèle, version d'IOS-XE), `show running-config` (configuration en cours) et `show ip ssh` (état de SSH) ont été lancées, et leur résultat archivé dans `00-etat-des-lieux-avant.txt`.
+
+**Étape 3 – Analyser les risques.** Chaque constat a été associé à son risque et à l'étape qui le corrige (tableau ci-dessus). Cet état des lieux sert de point de comparaison : il permet de montrer ce qui a changé.
+

@@ -38,9 +38,23 @@ sequenceDiagram
 
 **Pourquoi c'est SRV-VEEAM qui vient chercher, et pas le routeur qui envoie ?** Le routeur n'a ainsi **aucun mot de passe** de serveur à connaître. Et le compte de sauvegarde ne fonctionne qu'avec la clé privée de SRV-VEEAM, depuis l'adresse de SRV-VEEAM (ACL `ADMIN-SSH`).
 
+## Mise en place, étape par étape
+
+**Étape 1 – Créer la clé.** Une paire de clés SSH est créée sur SRV-VEEAM. La clé privée reste sur SRV-VEEAM ; seule la clé publique est copiée sur le routeur.
+
+**Étape 2 – Créer le compte de sauvegarde.** `06-compte-sauvegarde.txt` crée sur le routeur le compte `svc-sauvegarde`, qui ne s'authentifie que par cette clé, et ajoute l'adresse de SRV-VEEAM à l'ACL `ADMIN-SSH`.
+
+**Étape 3 – Programmer la récupération.** `scripts/sauvegarde-routeur.ps1` est une tâche planifiée de SRV-VEEAM (3 h 30, puis toutes les 4 heures). Elle se connecte au routeur, lit sa configuration, la compare à la dernière version enregistrée et n'en crée une nouvelle, datée, que si elle a changé. Les versions de plus de 90 jours sont supprimées.
+
+**Étape 4 – Superviser.** Le résultat de chaque exécution est envoyé à Zabbix, qui alerte en cas d'échec ou si aucune sauvegarde n'a réussi depuis 26 heures.
+
+**Étape 5 – Restaurer, si besoin.** Copier la version voulue sur le routeur (`copy scp: bootflash:`), puis `configure replace bootflash:R-REDONE_<date>.cfg` : le routeur remplace toute sa configuration par celle de la sauvegarde.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Sauvegarde de la configuration et problèmes Zabbix du routeur
 ![Sauvegarde de la configuration](captures/04_sauvegarde_config.jpg)

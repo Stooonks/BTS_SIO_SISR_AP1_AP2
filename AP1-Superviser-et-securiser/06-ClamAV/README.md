@@ -37,9 +37,23 @@ Defender est **intégré à Windows**, mis à jour par Windows Update et protèg
 
 La GPO *RedOne - Exclusions antivirus* exclut de l'analyse les dossiers de Veeam, Wazuh et Zabbix : sans cela, l'antivirus ralentirait les sauvegardes et la supervision.
 
+## 4. Mise en place, étape par étape
+
+**Étape 1 – Installer ClamAV sur les serveurs Linux.** `clamav-install.sh` installe le démon `clamd`, active `freshclam` (mise à jour des signatures plusieurs fois par jour), programme une analyse complète chaque dimanche à 2 h, crée le dossier de quarantaine et envoie les journaux à Wazuh. Il a été lancé sur SRV-SUPERVISION, SRV-GLPI, SRV-WAZUH et SRV-ZABBIX.
+
+**Étape 2 – Activer l'analyse en temps réel.** Sur SRV-SUPERVISION, `clamonacc` analyse chaque fichier au moment où il est ouvert, et l'interface graphique ClamUI permet de lancer une analyse sans ligne de commande.
+
+**Étape 3 – Publier l'état de l'antivirus.** `clamav-metrics.sh`, lancé toutes les 5 minutes, écrit l'état de l'antivirus (démon actif, âge des signatures, résultat de la dernière analyse) dans un fichier lu par `node_exporter`. Prometheus le collecte, et `gen_clamav_dashboard.py` génère le tableau de bord Grafana correspondant.
+
+**Étape 4 – Windows.** Les machines Windows gardent Microsoft Defender, intégré et mis à jour par Windows Update. La GPO *RedOne - Exclusions antivirus* (voir [09](../09-Pare-feux-et-certificats/README.md)) évite qu'il ralentisse Veeam, Wazuh et Zabbix.
+
+**Comment vérifier :** déposer le fichier de test EICAR : il doit être détecté, mis en quarantaine et apparaître dans Grafana.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Le tableau de bord ClamAV dans Grafana
 ![ClamAV dans Grafana](captures/grafana_clamav.jpg)

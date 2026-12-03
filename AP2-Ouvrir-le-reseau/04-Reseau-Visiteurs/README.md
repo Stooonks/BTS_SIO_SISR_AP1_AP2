@@ -73,9 +73,25 @@ Les tentatives bloquées (167 pour le PC de test) viennent surtout de Windows, q
 | Filtrage par adresse MAC (*port-security*) | Prévu dans [`08-visiteurs-switch.txt`](08-visiteurs-switch.txt), mais **refusé par le switch intégré du C1111** : absent de la configuration finale. |
 | Première version (VLAN 202) | Remplacée par G0/0/1 et le VLAN 150 : voir [`05-visiteurs-ancienne-version.txt`](05-visiteurs-ancienne-version.txt). |
 
+## 6. Mise en place, étape par étape
+
+**Étape 1 – Adresser les deux réseaux.** Le port routé G0/0/1 reçoit l'adresse `10.2.3.1/24`. Les 4 ports du switch intégré sont placés dans le VLAN 150, dont l'interface virtuelle reçoit `10.2.4.1/24`.
+
+**Étape 2 – Distribuer les adresses.** Deux pools DHCP sont créés sur le routeur (adresses `.20` à `.254`, bail de 4 heures), qui donnent aussi la passerelle et les serveurs DNS (SRV-AD et pfSense). Les adresses `.1` à `.19` sont exclues pour rester libres.
+
+**Étape 3 – Sortir sur Internet.** Le NAT avec surcharge (PAT) traduit les adresses des visiteurs en l'adresse du routeur sur G0/0/0 : les réseaux visiteurs sont marqués *inside*, G0/0/0 *outside*.
+
+**Étape 4 – Isoler.** L'ACL `VISITEURS-IN` (détaillée ci-dessus) est appliquée en entrée des deux réseaux visiteurs : tout paquet d'un visiteur est contrôlé dès qu'il entre dans le routeur.
+
+**Étape 5 – Tracer.** `ip nat log translations syslog` journalise chaque connexion d'un visiteur vers Internet. Ces journaux partent vers Loki, où une règle de conservation dédiée les garde un an.
+
+**Comment vérifier :** brancher un PC sur une prise Visiteurs, puis faire les tests du tableau « Les tests » ci-dessus.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Le réseau Visiteurs dans Grafana
 ![Réseau Visiteurs dans Grafana](captures/03_visiteurs.jpg)

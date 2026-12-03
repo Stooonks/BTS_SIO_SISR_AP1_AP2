@@ -38,6 +38,18 @@ flowchart LR
 
 > 💡 **Pourquoi les snapshots étaient indispensables :** la copie de 4 h est un **miroir** (`robocopy /MIR`). Si un rançongiciel chiffrait `S:` sur SRV-VEEAM, le miroir recopierait fidèlement les fichiers chiffrés sur le TrueNAS, et la « dernière copie de secours » serait perdue elle aussi. Les snapshots corrigent ce point faible.
 
+## 3. Mise en place, étape par étape
+
+**Étape 1 – Installer TrueNAS.** TrueNAS 25.10 tourne dans une VM (`10.2.1.7`), avec un pool de stockage `Data` au format ZFS.
+
+**Étape 2 – Créer un espace chiffré.** `truenas-chiffrement.py` crée le jeu de données `Data/sauvegardes-veeam-chiffre`, chiffré en AES-256-GCM : si les disques étaient volés, les sauvegardes resteraient illisibles. Il impose aussi le chiffrement des échanges SMB.
+
+**Étape 3 – Partager l'espace.** `truenas-smb.py` crée le partage SMB `copie-veeam` et un compte de service réservé à SRV-VEEAM : seul le serveur de sauvegarde peut y écrire.
+
+**Étape 4 – Programmer les snapshots.** Une tâche de snapshot prend chaque jour à 5 h, après la copie de la nuit, une photo figée du jeu de données, gardée 7 jours. Un snapshot ne peut pas être modifié depuis le réseau : même si un rançongiciel chiffrait la copie, les versions saines resteraient disponibles.
+
+**Comment vérifier :** dans *Storage → Snapshots*, un snapshot apparaît chaque matin ; le partage `copie-veeam` contient la copie de la nuit.
+
 ## 📂 Scripts
 
 | Script | Rôle |

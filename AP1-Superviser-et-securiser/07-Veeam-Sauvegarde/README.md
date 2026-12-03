@@ -73,9 +73,31 @@ SRV-VEEAM ne démarrait plus et tournait en boucle sur « Réparation automatiqu
 | **Prévention** | `srv-veeam-bitlocker.ps1` corrige maintenant ce réglage **avant** de chiffrer ; une alerte Grafana se déclenche si SRV-VEEAM n'envoie plus rien. |
 | **Leçon** | La panne a duré 6 jours sans être vue : la supervision existait, mais personne ne recevait ses alertes. |
 
+## 5. Mise en place, étape par étape
+
+**Étape 1 – Préparer le serveur de sauvegarde.** SRV-VEEAM (`10.2.1.53`) est un Windows Server 2025 avec un disque dédié `S:`. Le partage `\\SRV-VEEAM\Sauvegardes` reçoit les sauvegardes. Ses droits sont construits pour que chaque machine puisse écrire dans son propre dossier, sans pouvoir lire ni effacer celui des autres.
+
+**Étape 2 – Installer Veeam Agent.** `srv-setup.ps1` installe Veeam Agent for Microsoft Windows 6.0 sur les contrôleurs de domaine, après avoir vérifié l'empreinte et la signature du programme d'installation, ainsi que l'agent invité Proxmox.
+
+**Étape 3 – Programmer la sauvegarde.** Chaque nuit à 0 h 30, Veeam Agent sauvegarde SRV-AD et SRV-AD2 dans le partage. Il garde 14 points de restauration : on peut revenir à n'importe lequel des 14 derniers jours.
+
+**Étape 4 – Chiffrer le serveur.** `srv-veeam-bitlocker.ps1` vérifie d'abord que le démarrage de Windows pointe bien sur sa partition (la cause de la panne du 03/12/2026), puis chiffre `C:` et `S:` avec BitLocker. La clé de récupération est enregistrée dans l'AD.
+
+**Étape 5 – Recopier sur le TrueNAS.** `srv-veeam-copie-truenas.ps1` programme une copie nocturne du dossier de sauvegarde vers le partage chiffré du TrueNAS : c'est la copie sur un second support de la règle 3-2-1.
+
+**Étape 6 – Superviser.** `veeam-status.ps1` envoie toutes les 15 minutes l'état des sauvegardes à Zabbix et à Loki ; `zabbix-veeam.py` crée dans Zabbix les éléments et les déclencheurs correspondants. Une sauvegarde en échec ou en retard apparaît dans Zabbix et dans le bandeau d'alertes de Grafana.
+
+**Étape 7 – Tester la restauration.** Un fichier a été supprimé puis restauré avec Veeam : il est revenu en 2 min 24.
+
+Veeam Agent est aussi installé sur POSTE-1 et POSTE-2, qui disposent chacun de leur dossier dans le partage.
+
+**Comment vérifier :** dans Veeam Agent, la dernière sauvegarde est « Success » ; dans Grafana, le tableau des sauvegardes est vert.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Restauration d'un fichier avec Veeam
 ![Restauration Veeam](captures/veeam_restauration_01.png)

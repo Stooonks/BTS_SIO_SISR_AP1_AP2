@@ -43,9 +43,25 @@ flowchart LR
 
 Il rassemble l'état, les performances, le trafic, la sécurité (connexions, échecs, attaques bloquées, modifications), le réseau Visiteurs et la sauvegarde de la configuration.
 
+## 4. Mise en place, étape par étape
+
+**Étape 1 – Envoyer les journaux.** Le routeur envoie ses journaux à Wazuh (`logging host 192.168.100.209`) et à SRV-SUPERVISION (port 5516), où rsyslog et Alloy les rangent dans Loki.
+
+**Étape 2 – Apprendre à Wazuh à les lire.** Wazuh reconnaît les journaux Cisco grâce à ses règles fournies (connexion réussie ou échouée), complétées par 6 règles RedOne : force brute, fin du blocage, configuration modifiée, visiteur qui tente d'entrer dans le réseau interne, balayage, appareil non autorisé.
+
+**Étape 3 – Configurer SNMPv3 pour Zabbix.** Un utilisateur SNMPv3 en lecture seule, avec authentification et chiffrement (*authPriv*, SHA + AES-128), est créé sur le routeur, et l'ACL `SNMP-ZABBIX` n'autorise que le serveur Zabbix. `scripts/zabbix-routeur.py` crée l'hôte R-REDONE dans Zabbix avec le modèle Cisco, et `scripts/zabbix-vues.py` son tableau de bord.
+
+**Étape 4 – Mettre le routeur à l'heure.** Le routeur prend l'heure de SRV-AD, avec le pfSense en secours (`04-ntp.txt`) : son horloge avançait de 18 minutes.
+
+**Étape 5 – Créer le tableau de bord Grafana.** `scripts/gen_routeur_dashboard.py` génère `redone-routeur.json`, qui rassemble l'état, le trafic, la sécurité, les visiteurs et la sauvegarde du routeur.
+
+**Comment vérifier :** dans Zabbix, l'hôte R-REDONE est vert en SNMP ; une connexion SSH au routeur apparaît dans Wazuh dans la seconde.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### État et performances du routeur
 ![Routeur R-REDONE : état](captures/01_routeur_etat.jpg)

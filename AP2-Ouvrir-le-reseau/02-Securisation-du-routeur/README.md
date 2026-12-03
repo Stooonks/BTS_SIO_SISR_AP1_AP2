@@ -52,3 +52,20 @@ flowchart LR
 Le routeur s'est bloqué, et **Wazuh a levé une alerte critique en moins d'une seconde**. Depuis le poste d'administration, seul le port 22 (SSH) répond ; les ports 23 (Telnet), 80 et 443 sont fermés.
 
 ---
+
+## 3. Mise en place, étape par étape
+
+L'ordre des opérations compte : on ne coupe jamais l'accès qu'on utilise avant d'avoir vérifié le nouveau.
+
+**Étape 1 – Par la console, créer le compte et activer SSH.** Création du compte nominatif `admin-fahim` avec un mot de passe haché (scrypt), du nom de domaine et des clés RSA nécessaires à SSH, puis activation de SSH version 2.
+
+**Étape 2 – Restreindre l'administration.** Création de l'ACL `ADMIN-SSH`, qui n'autorise que le poste d'administration (`192.168.100.141`) et, plus tard, SRV-VEEAM (`.211`) ; toute autre tentative est refusée et journalisée. L'ACL est appliquée aux lignes d'accès à distance, qui n'acceptent plus que SSH.
+
+**Étape 3 – Tester avant de fermer.** Connexion en SSH depuis le poste d'administration avec le nouveau compte. Ce n'est qu'après ce test que la console est elle aussi protégée par le compte local.
+
+**Étape 4 – Durcir.** Ajout de l'anti force brute (`login block-for`), de la déconnexion automatique, de la longueur minimale des mots de passe ; coupure de l'interface web, de CDP et du routage par la source ; extinction des ports inutilisés ; bannière légale ; journal des modifications (`archive` → `log config`).
+
+**Étape 5 – Enregistrer.** `copy running-config startup-config` pour que la configuration survive à un redémarrage. Les commandes exactes sont dans `01-securisation.txt` et `02-reseau-et-journaux.txt`.
+
+**Comment vérifier :** depuis le poste d'administration, seul le port 22 répond ; trois mauvais mots de passe bloquent le routeur deux minutes et déclenchent l'alerte Wazuh 100120.
+

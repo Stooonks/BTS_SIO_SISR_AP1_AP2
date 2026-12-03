@@ -39,9 +39,31 @@ flowchart LR
 | **Sauvegarde** | chaque nuit à 1 h 30 : base de données + configuration + images et plugins, gardée 7 jours (`glpi-backup.sh`) |
 | **Protection du serveur** | pare-feu nftables (tout refusé sauf le nécessaire), agents Zabbix et Wazuh, antivirus ClamAV |
 
+## 3. Mise en place, étape par étape
+
+GLPI a été installé sur un serveur Debian dédié, SRV-GLPI (`10.2.1.50`, et `192.168.100.208` côté salle pour l'administration).
+
+**Étape 1 – Installer GLPI.** Le script `install.sh` installe tout ce dont GLPI a besoin : la base de données MariaDB avec un compte dédié, le serveur web Apache et PHP, puis GLPI 12.0.2. Apache est configuré pour ne publier que le dossier `/public` de GLPI : les fichiers de configuration et les données ne sont jamais accessibles depuis le navigateur. Le script applique aussi le durcissement recommandé et programme les tâches automatiques de GLPI.
+
+**Étape 2 – Passer en HTTPS.** Le site est servi en HTTPS avec un certificat signé par l'autorité de certification de l'AD (voir [09](../09-Pare-feux-et-certificats/README.md)) : le navigateur des postes du domaine l'accepte sans avertissement.
+
+**Étape 3 – Relier GLPI à l'Active Directory.** `config.sql` déclare l'annuaire « AD RedOne » (`10.2.1.10`) en LDAP. Un salarié se connecte à GLPI avec son identifiant et son mot de passe Windows : GLPI demande à l'AD si le mot de passe est bon et crée le compte à la première connexion. Aucun mot de passe n'est stocké dans GLPI.
+
+**Étape 4 – Créer le référentiel RedOne.** `referentiel.sql` crée les 6 lieux, les 9 groupes de techniciens et les 21 catégories de tickets, ainsi que les règles d'attribution : quand un ticket est créé dans une catégorie, il est envoyé automatiquement au groupe qui la traite (par exemple, une demande de développement part au service Développement).
+
+**Étape 5 – Renseigner le parc.** Les 9 ordinateurs et les 2 matériels réseau de l'infrastructure ont été enregistrés, avec leur lieu.
+
+**Étape 6 – Protéger l'administration.** La réauthentification est demandée pour les zones sensibles de l'administration de GLPI. `gw-admin.sh` limite l'accès d'administration au seul poste `192.168.100.141`.
+
+**Étape 7 – Sauvegarder.** `glpi-backup.sh` sauvegarde chaque nuit la base de données, la configuration, les documents, les images et les plugins, avec des droits réservés à root, et garde 7 jours d'historique.
+
+**Comment vérifier :** se connecter avec un compte du domaine, créer un ticket dans une catégorie, et constater qu'il est attribué automatiquement au bon groupe.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Page de connexion
 ![Connexion GLPI](captures/glpi_01_connexion.jpg)

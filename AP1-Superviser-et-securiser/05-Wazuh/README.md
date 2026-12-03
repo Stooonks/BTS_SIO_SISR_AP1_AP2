@@ -81,9 +81,33 @@ Quand Wazuh détecte une **attaque par force brute SSH** (règles 5712, 5720 et 
 - **Minimisation** : pour les fichiers de santé, Wazuh garde l'empreinte, les droits et l'auteur du changement, mais **ne copie pas le contenu** dans ses alertes.
 - **Enrôlement par mot de passe** : un agent inconnu ne peut pas s'inscrire tout seul auprès du manager.
 
+## 6. Mise en place, étape par étape
+
+Wazuh a été installé sur un serveur Debian dédié, SRV-WAZUH (`10.2.1.51`, et `192.168.100.209` côté salle).
+
+**Étape 1 – Installer Wazuh.** Wazuh 4.14 est installé « tout-en-un » : le gestionnaire (qui analyse), l'indexeur (qui stocke les alertes) et le tableau de bord web (en HTTPS). `wazuh-harden.sh` complète la configuration et le durcissement du gestionnaire ; l'inscription d'un nouvel agent exige un mot de passe, pour qu'aucune machine inconnue ne puisse s'enregistrer.
+
+**Étape 2 – Installer les agents.** Sur Linux, l'agent est installé depuis le dépôt officiel de Wazuh. Sur Windows, `wazuh-agent-win.ps1` (déposé dans NETLOGON) installe l'agent et l'inscrit. 9 machines envoient ainsi leurs journaux de sécurité.
+
+**Étape 3 – Donner à chaque type de machine sa surveillance.** `agent-groups.sh` crée des groupes d'agents : `windows-ad` (contrôleurs de domaine), `windows-membres` (serveur de sauvegarde et postes) et `linux-serveurs`. Chaque groupe reçoit la liste des journaux à lire et des fichiers à surveiller : journaux de sécurité Windows, Defender et Veeam d'un côté ; journaux système, ClamAV et dossiers sensibles de l'autre.
+
+**Étape 4 – Écrire les règles RedOne.** `local_rules.xml` contient les 11 règles propres à RedOne, par exemple la modification d'un fichier de santé ou une attaque sur le routeur.
+
+**Étape 5 – Activer la réponse active.** `wazuh-active-response.sh` installe le script `redone-nft-drop` : quand une attaque par force brute SSH est détectée, l'adresse de l'attaquant est bloquée 10 minutes dans le pare-feu nftables de la machine visée.
+
+**Étape 6 – Activer l'audit Windows.** `ad-wtests.ps1` et `ad-wtests2.ps1` activent l'audit des connexions et des modifications de comptes sur les contrôleurs, puis rejouent des événements de test pour vérifier qu'ils remontent.
+
+**Étape 7 – Durcir et appliquer le RGPD.** `cis-harden.sh` applique une partie des recommandations CIS (score passé de 44 % à 53 %). `wazuh-rgpd.sh` limite la conservation des alertes à 180 jours et fait surveiller les fichiers de santé **sans copier leur contenu**.
+
+**Étape 8 – Afficher dans Grafana.** Les alertes sont envoyées en syslog à Loki ; `wazuh-backfill.py` y a rejoué l'historique, pour que Grafana affiche aussi les alertes passées.
+
+**Comment vérifier :** dans *Agents*, les 9 agents sont « Active » ; une suite de mauvais mots de passe en SSH déclenche une alerte de niveau 10 et le blocage de l'adresse.
+
 ---
 
 ## 📸 Preuves
+
+> Toutes les captures sont aussi rassemblées sur une seule page : [captures/README.md](captures/README.md).
 
 ### Vue d'ensemble de Wazuh
 ![Vue d'ensemble Wazuh](captures/wazuh_01_vue_ensemble.jpg)
