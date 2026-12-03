@@ -1,8 +1,8 @@
 # Conformité RGPD de l'infrastructure RedOne
 
-Ce document explique **en quoi l'infrastructure du site pilote respecte le RGPD** : pour chaque exigence du règlement, il indique ce qu'elle impose, ce qui a été mis en place, sur quelle machine, et comment le vérifier devant le jury.
+Ce document explique **en quoi l'infrastructure du site pilote respecte le RGPD** : pour chaque exigence du règlement, il indique ce qu'elle impose, ce qui a été mis en place, sur quelle machine, et comment le vérifier.
 
-Les mesures sont **appliquées dans l'infrastructure** depuis le 26/11/2026. Les scripts qui les ont mises en place sont dans [`AP2/rgpd/`](../AP1-Superviser-et-securiser/scripts/). Le registre des traitements est aussi résumé dans l'AP2, [§ 6](../AP1-Superviser-et-securiser/README.md).
+Les mesures sont **appliquées dans l'infrastructure** depuis le 26/11/2026. Les scripts qui les ont mises en place sont rangés avec chaque service de l'[AP1](../AP1-Superviser-et-securiser/README.md) (liste au § 6).
 
 ---
 
@@ -27,8 +27,8 @@ Comme RedOne est un laboratoire pharmaceutique, la présence de données de sant
 
 | Principe RGPD | Article | Ce qui a été fait (en bref) |
 |---|---|---|
-| Registre des traitements | art. 30 | Registre de la DSI rédigé : 7 traitements, finalité, base légale, durée, accès |
-| Limitation de la conservation | art. 5.1.e | Purge automatique sur **tous** les outils : Wazuh 180 j, Zabbix 90/365 j, Loki et Prometheus 30 j, Veeam 14 j |
+| Registre des traitements | art. 30 | Registre de la DSI rédigé : 8 traitements, finalité, base légale, durée, accès (§ 3.1) |
+| Limitation de la conservation | art. 5.1.e | Purge automatique sur **tous** les outils : Wazuh 180 j, Zabbix 90/365 j, Loki et Prometheus 30 j (journal des visiteurs : 1 an, obligation légale), Veeam 14 j |
 | Minimisation | art. 5.1.c | Le SIEM ne copie plus le contenu des fichiers de santé ; aucune donnée envoyée à des tiers par Grafana ; dernier utilisateur masqué sous Windows |
 | Confidentialité, chiffrement | art. 32 | HTTPS sur Grafana et Zabbix ; BitLocker sur SRV-VEEAM ; dataset chiffré sur le TrueNAS ; SMB chiffré ; pare-feux partout |
 | Contrôle d'accès | art. 32 | Mots de passe de 12 caractères (recommandation CNIL), verrouillage de compte, verrouillage de session à 15 min, comptes en lecture seule |
@@ -45,7 +45,20 @@ Comme RedOne est un laboratoire pharmaceutique, la présence de données de sant
 
 **Ce que dit le RGPD :** l'organisation doit tenir la liste de ses traitements de données personnelles, avec leur finalité, leur base légale, les destinataires et la durée de conservation.
 
-**Ce qui a été fait :** le registre des traitements gérés par la DSI est tenu dans l'AP2 ([§ 6.1](../AP1-Superviser-et-securiser/README.md)). Il couvre l'Active Directory, GLPI, le SIEM Wazuh, les journaux Loki, la supervision Zabbix / Prometheus, les sauvegardes Veeam et les données de santé.
+**Ce qui a été fait :** le registre des traitements gérés par la DSI.
+
+Responsable de traitement : RedOne Europe (Paris). Délégué à la protection des données : `dpo@redone.com`. Toutes les données sont hébergées **en France** (salle serveur du site pilote), sans transfert hors de l'Union européenne.
+
+| Traitement | Personnes / données | Finalité | Base légale | Durée de conservation **appliquée** | Accès |
+|---|---|---|---|---|---|
+| Annuaire Active Directory | salariés : nom, prénom, identifiant, service, groupe | Authentification, droits d'accès | Contrat de travail | Durée du contrat, compte **désactivé** au départ | Admins du domaine |
+| GLPI | salariés : nom, matériel attribué, tickets | Gestion du parc et du support | Intérêt légitime | Durée de vie du matériel | Techniciens (comptes AD) |
+| SIEM Wazuh | identifiants, adresses IP, actions, alertes | Sécurité du SI, détection d'intrusion | Obligation de sécurité (art. 32) | **180 jours** (suppression automatique) | Administrateurs |
+| Journaux Loki (Wazuh, ClamAV, Veeam) | identifiants, adresses IP | Sécurité, exploitation | Obligation de sécurité | **30 jours** | Administrateurs (Grafana) |
+| Journal des connexions du réseau Visiteurs (routeur, AP2) | adresse IP du visiteur, destination, heure | Obligation de conservation des données de connexion | Obligation légale (CPCE art. L34-1) | **1 an** (règle de conservation Loki dédiée) | Administrateurs |
+| Supervision Zabbix / Prometheus | noms de machines, adresses IP, sessions web | Disponibilité du SI | Intérêt légitime | Historique **90 j**, tendances et événements **365 j**, sessions **30 j** ; Prometheus **30 j** | Administrateurs, Grafana en lecture seule |
+| Sauvegardes Veeam + copie TrueNAS | toutes les données des serveurs sauvegardés | Continuité d'activité | Obligation de sécurité | **14 jours** de points de restauration ; snapshots TrueNAS **7 jours** | Comptes ordinateur des serveurs, admins |
+| Données de santé (`/srv/redone`, BDPHARMA) | **données fictives** dans la maquette | Pharmacovigilance | Obligation légale (art. 9.2.i) | Selon la réglementation pharmaceutique | Restreint, surveillé par le FIM Wazuh |
 
 Chaque durée de conservation indiquée dans le registre est **réellement appliquée** par un réglage technique (voir § 3.2) : le registre ne décrit pas une intention, il décrit la configuration en place.
 
@@ -63,6 +76,7 @@ Chaque durée de conservation indiquée dans le registre est **réellement appli
 | | sessions web | **30 jours** | *housekeeping* | `zabbix-rgpd.py` |
 | Prometheus (SRV-SUPERVISION) | métriques | **30 jours** | `--storage.tsdb.retention.time=30d` | |
 | Loki (SRV-SUPERVISION) | journaux Wazuh, ClamAV, Veeam | **30 jours** | `retention_period: 720h` | |
+| | journal des connexions des visiteurs (routeur) | **1 an** | `retention_stream` `{job="routeur"}` : `8760h` (obligation légale L34-1) | |
 | Veeam (SRV-VEEAM et TrueNAS) | sauvegardes des serveurs | **14 jours** | rétention des tâches Veeam, copie miroir | |
 
 **Justification des durées :**
@@ -89,7 +103,7 @@ Chaque durée de conservation indiquée dans le registre est **réellement appli
 **Chiffrement en transit :**
 - **HTTPS** sur Grafana (`https://192.168.100.204:3000`) et Zabbix (`https://192.168.100.210/zabbix`, le HTTP est redirigé). TLS 1.2 minimum, cookies `Secure` et `SameSite=strict`, en-tête HSTS. Script : `https-rgpd.sh`.
 - L'API Zabbix interrogée par Grafana passe elle aussi en HTTPS : les jetons d'accès ne circulent plus en clair.
-- Les certificats HTTPS de Grafana, Zabbix, GLPI et Wazuh sont **signés par l'autorité de certification interne `RedOne-AC-Racine`** (AD CS). Le navigateur peut ainsi vérifier qu'il parle au vrai serveur : une attaque de l'homme du milieu ne passe plus inaperçue (AP2 [§ 4.8](../AP1-Superviser-et-securiser/README.md)).
+- Les certificats HTTPS de Grafana, Zabbix, GLPI et Wazuh sont **signés par l'autorité de certification interne `RedOne-AC-Racine`** (AD CS). Le navigateur peut ainsi vérifier qu'il parle au vrai serveur : une attaque de l'homme du milieu ne passe plus inaperçue ([AP1 – pare-feux et certificats](../AP1-Superviser-et-securiser/09-Pare-feux-et-certificats/README.md)).
 - **Chiffrement SMB obligatoire** sur le partage `\\SRV-VEEAM\Sauvegardes` et sur le TrueNAS : les sauvegardes ne transitent jamais en clair sur le réseau.
 
 **Chiffrement au repos :**
@@ -98,7 +112,7 @@ Chaque durée de conservation indiquée dans le registre est **réellement appli
 
 Conséquence : un disque de sauvegarde volé ou une VM copiée ne permet **pas** de lire les données.
 
-**Réduction de la surface d'attaque :** pare-feux configurés sur toutes les machines (AP2 [§ 4.6](../AP1-Superviser-et-securiser/README.md)). Prometheus, Loki et l'API Wazuh ne sont plus joignables depuis le réseau.
+**Réduction de la surface d'attaque :** pare-feux configurés sur toutes les machines ([AP1 – pare-feux](../AP1-Superviser-et-securiser/09-Pare-feux-et-certificats/README.md)). Prometheus, Loki et l'API Wazuh ne sont plus joignables depuis le réseau.
 
 ### 3.5 Contrôle d'accès (art. 32)
 
@@ -146,7 +160,7 @@ Le message indique :
 **Ce que dit le RGPD :** garantir « la disponibilité et la résilience constantes des systèmes » et pouvoir « rétablir la disponibilité des données […] dans des délais appropriés en cas d'incident ».
 
 **Ce qui a été fait :**
-- **Sauvegardes selon la règle 3-2-1** (AP2 [§ 5](../AP1-Superviser-et-securiser/README.md)) : données de production, dépôt Veeam sur SRV-VEEAM, copie chiffrée sur le TrueNAS.
+- **Sauvegardes selon la règle 3-2-1** ([AP1 – Veeam](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/README.md)) : données de production, dépôt Veeam sur SRV-VEEAM, copie chiffrée sur le TrueNAS, protégée par des snapshots quotidiens.
 - **Sauvegardes supervisées** : résultat, âge et espace disque remontés dans Zabbix et Grafana, avec une alerte si une sauvegarde manque.
 - **Deuxième contrôleur de domaine** (SRV-AD2) : l'authentification reste disponible si SRV-AD tombe.
 - **Supervision** Zabbix, Prometheus et Grafana, avec des alertes sur la disponibilité des machines.
@@ -161,7 +175,7 @@ Le message indique :
 
 ---
 
-## 4. Comment le vérifier (démonstration au jury)
+## 4. Comment le vérifier
 
 | Mesure | Vérification |
 |---|---|
@@ -199,11 +213,12 @@ Le RGPD comporte aussi des obligations **organisationnelles** qui ne relèvent p
 
 | Script | Rôle | Machine |
 |---|---|---|
-| [`wazuh-rgpd.sh`](../AP1-Superviser-et-securiser/scripts/wazuh/wazuh-rgpd.sh) | Rétention 180 j, FIM sans copie du contenu | SRV-WAZUH |
-| [`zabbix-rgpd.py`](../AP1-Superviser-et-securiser/scripts/securite/zabbix-rgpd.py) | *Housekeeping*, politique de mots de passe, compte invité | SRV-ZABBIX |
-| [`https-rgpd.sh`](../AP1-Superviser-et-securiser/scripts/securite/https-rgpd.sh) | HTTPS Grafana et Zabbix, durcissement de Grafana | SRV-SUPERVISION, SRV-ZABBIX |
-| [`ad-rgpd.ps1`](../AP1-Superviser-et-securiser/scripts/active-directory/ad-rgpd.ps1) | Mots de passe, verrouillage, message d'information, dernier utilisateur masqué | SRV-AD |
-| [`ad-gpo-bitlocker.ps1`](../AP1-Superviser-et-securiser/scripts/active-directory/ad-gpo-bitlocker.ps1) | GPO de sauvegarde des clés BitLocker dans l'AD | SRV-AD |
-| [`srv-veeam-bitlocker.ps1`](../AP1-Superviser-et-securiser/scripts/sauvegarde/srv-veeam-bitlocker.ps1) | Chiffrement BitLocker des disques | SRV-VEEAM |
-| [`truenas-chiffrement.py`](../AP1-Superviser-et-securiser/scripts/sauvegarde/truenas-chiffrement.py) | Dataset chiffré, chiffrement SMB | TrueNAS |
-| [`ssh-banniere.sh`](../AP1-Superviser-et-securiser/scripts/securite/ssh-banniere.sh) | Bannière d'information SSH | Serveurs Linux |
+| [`wazuh-rgpd.sh`](../AP1-Superviser-et-securiser/05-Wazuh/scripts/wazuh-rgpd.sh) | Rétention 180 j, FIM sans copie du contenu | SRV-WAZUH |
+| [`agent-groups.sh`](../AP1-Superviser-et-securiser/05-Wazuh/scripts/agent-groups.sh) | Configuration des agents, dont le FIM des données de santé **sans copie du contenu** | SRV-WAZUH |
+| [`zabbix-rgpd.py`](../AP1-Superviser-et-securiser/03-Zabbix/scripts/zabbix-rgpd.py) | *Housekeeping*, politique de mots de passe, compte invité | SRV-ZABBIX |
+| [`https-rgpd.sh`](../AP1-Superviser-et-securiser/04-Grafana-Prometheus-Loki/scripts/https-rgpd.sh) | HTTPS Grafana et Zabbix, durcissement de Grafana | SRV-SUPERVISION, SRV-ZABBIX |
+| [`ad-rgpd.ps1`](../AP1-Superviser-et-securiser/01-Active-Directory/scripts/ad-rgpd.ps1) | Mots de passe, verrouillage, message d'information, dernier utilisateur masqué | SRV-AD |
+| [`ad-gpo-bitlocker.ps1`](../AP1-Superviser-et-securiser/01-Active-Directory/scripts/ad-gpo-bitlocker.ps1) | GPO de sauvegarde des clés BitLocker dans l'AD | SRV-AD |
+| [`srv-veeam-bitlocker.ps1`](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/scripts/srv-veeam-bitlocker.ps1) | Chiffrement BitLocker des disques | SRV-VEEAM |
+| [`truenas-chiffrement.py`](../AP1-Superviser-et-securiser/08-TrueNAS/scripts/truenas-chiffrement.py) | Dataset chiffré, chiffrement SMB | TrueNAS |
+| [`ssh-banniere.sh`](../AP1-Superviser-et-securiser/09-Pare-feux-et-certificats/scripts/ssh-banniere.sh) | Bannière d'information SSH | Serveurs Linux |

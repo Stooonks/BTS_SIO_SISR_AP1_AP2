@@ -67,10 +67,11 @@ Une fois le socle prêt (réseau segmenté, salle serveur, virtualisation, servi
 | Axe | Exemples d'outils | Traité dans |
 |---|---|---|
 | Infrastructure as Code | Terraform, Ansible | |
-| Cybersécurité | Guides ANSSI, CIS, pare-feu, bastion, SIEM (Wazuh, ELK), pentest | [AP2](../AP1-Superviser-et-securiser/README.md) |
-| Supervision et exploitation | Zabbix, Prometheus, Grafana | [AP2](../AP1-Superviser-et-securiser/README.md) |
+| Cybersécurité | Guides ANSSI, CIS, pare-feu, bastion, SIEM (Wazuh, ELK), pentest | [AP1 – Wazuh](../AP1-Superviser-et-securiser/05-Wazuh/README.md), [AP1 – pare-feux](../AP1-Superviser-et-securiser/09-Pare-feux-et-certificats/README.md), [AP2 – routeur](../AP2-Ouvrir-le-reseau/README.md) |
+| Supervision et exploitation | Zabbix, Prometheus, Grafana | [AP1 – Zabbix](../AP1-Superviser-et-securiser/03-Zabbix/README.md), [AP1 – Grafana](../AP1-Superviser-et-securiser/04-Grafana-Prometheus-Loki/README.md) |
 | Conteneurisation / DevOps | Docker, Kubernetes, GitLab CI, Jenkins | |
-| Sauvegarde et PRA | Règle 3-2-1, PRA, tests de restauration | [AP2](../AP1-Superviser-et-securiser/README.md) |
-| Identités et accès | Annuaire, MFA, droits par profil, VPN pour les nomades | [AP1](../AP1-Superviser-et-securiser/README.md) |
+| Sauvegarde et PRA | Règle 3-2-1, PRA, tests de restauration | [AP1 – Veeam](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/README.md), [PRA](Procedure_PRA.md) |
+| Identités et accès | Annuaire, MFA, droits par profil, VPN pour les nomades | [AP1 – Active Directory](../AP1-Superviser-et-securiser/01-Active-Directory/README.md) |
+| Réseau et ouverture vers l'extérieur | Routeur, VLAN Visiteurs, NAT, ACL, traçabilité | [AP2](../AP2-Ouvrir-le-reseau/README.md) |
 | Cloud hybride | Azure, AWS, OVHcloud | |
-| Gouvernance et conformité | EBIOS RM, ISO 27001, RGPD (données de santé) | [AP2](../AP1-Superviser-et-securiser/README.md) |
+| Gouvernance et conformité | EBIOS RM, ISO 27001, RGPD (données de santé) | [Conformité RGPD](Conformite_RGPD.md) |

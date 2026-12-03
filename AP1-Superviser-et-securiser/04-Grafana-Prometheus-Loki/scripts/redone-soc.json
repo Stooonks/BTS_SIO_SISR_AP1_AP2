@@ -155,12 +155,46 @@
   },
   "panels": [
     {
+      "id": 46,
+      "type": "alertlist",
+      "title": "🚨 Alertes en cours (Grafana Alerting – dossier RedOne – Alertes)",
+      "description": "Règles : serveur injoignable (ping Zabbix), sauvegarde Veeam en retard (> 26 h ou SRV-VEEAM muet), sauvegarde en échec, disque Linux > 90 %.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 7
+      },
+      "options": {
+        "viewMode": "list",
+        "groupMode": "default",
+        "groupBy": [],
+        "maxItems": 20,
+        "sortOrder": 1,
+        "dashboardAlerts": false,
+        "alertName": "",
+        "alertInstanceLabelFilter": "",
+        "folder": {
+          "uid": "redone-alertes",
+          "title": "RedOne – Alertes"
+        },
+        "stateFilter": {
+          "firing": true,
+          "pending": true,
+          "noData": true,
+          "normal": false,
+          "error": true
+        },
+        "showInstances": true
+      }
+    },
+    {
       "id": 1,
       "type": "text",
       "title": "",
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 7,
         "w": 16,
         "h": 9
       },
@@ -176,7 +210,7 @@
       "title": "D'où viennent les données ?",
       "gridPos": {
         "x": 16,
-        "y": 0,
+        "y": 7,
         "w": 8,
         "h": 9
       },
@@ -194,7 +228,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 16,
         "w": 24,
         "h": 1
       }
@@ -206,7 +240,7 @@
       "description": "Nombre de serveurs qui répondent à Prometheus (node_exporter). Attendu : 3 (SRV-SUPERVISION, SRV-GLPI, SRV-WAZUH). En dessous : un serveur est éteint ou injoignable.",
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -279,7 +313,7 @@
       "description": "Règles d'alerte Prometheus actuellement déclenchées (serveur injoignable, CPU > 90 %, RAM < 10 %, disque < 10 %, ClamAV arrêté, signatures > 48 h). Idéal : 0.",
       "gridPos": {
         "x": 3,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -348,7 +382,7 @@
       "description": "État du démon clamd (le moteur d'analyse). ARRÊTÉ = plus aucune analyse possible.",
       "gridPos": {
         "x": 6,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -432,7 +466,7 @@
       "description": "clamonacc : analyse chaque fichier au moment où il est ouvert ou téléchargé (dossier Téléchargements surveillé). ARRÊTÉ = un fichier malveillant ne serait détecté qu'au scan hebdomadaire.",
       "gridPos": {
         "x": 9,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -516,7 +550,7 @@
       "description": "Nombre de fichiers infectés détectés par ClamAV sur la période (analyse à la demande, temps réel ou scan hebdo). Le fichier de test EICAR compte aussi.",
       "gridPos": {
         "x": 12,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -583,7 +617,7 @@
       "description": "Toutes les alertes Wazuh (niveau ≥ 3) reçues sur la période, toutes machines confondues.",
       "gridPos": {
         "x": 15,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -646,7 +680,7 @@
       "description": "Alertes de niveau 12 et plus : attaque par force brute réussie, donnée sensible modifiée, etc. Chaque alerte de ce niveau doit être analysée.",
       "gridPos": {
         "x": 18,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -713,7 +747,7 @@
       "description": "Tentatives de connexion refusées (SSH, Windows, sudo…) vues par Wazuh. Un pic soudain = tentative de force brute.",
       "gridPos": {
         "x": 21,
-        "y": 10,
+        "y": 17,
         "w": 3,
         "h": 4
       },
@@ -785,7 +819,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 21,
         "w": 24,
         "h": 1
       }
@@ -796,7 +830,7 @@
       "title": "",
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 22,
         "w": 24,
         "h": 3
       },
@@ -813,7 +847,7 @@
       "description": "Une ligne par serveur : disponibilité, charge actuelle et durée depuis le dernier démarrage. Données instantanées (dernière mesure).",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 25,
         "w": 24,
         "h": 6
       },
@@ -1172,7 +1206,7 @@
       "description": "Part du temps où les processeurs travaillent. Des pics courts sont normaux (mise à jour, analyse antivirus). Un plateau au-dessus de 90 % déclenche l'alerte CPUEleve.",
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 31,
         "w": 8,
         "h": 8
       },
@@ -1262,7 +1296,7 @@
       "description": "RAM réellement occupée (hors cache). Wazuh (indexeur Java) est le plus gourmand. Au-delà de 90 %, le système commence à tuer des processus.",
       "gridPos": {
         "x": 8,
-        "y": 24,
+        "y": 31,
         "w": 8,
         "h": 8
       },
@@ -1352,7 +1386,7 @@
       "description": "Remplissage de la partition système. Les journaux et l'index Wazuh grossissent chaque jour : la pente de la courbe permet d'anticiper la saturation.",
       "gridPos": {
         "x": 16,
-        "y": 24,
+        "y": 31,
         "w": 8,
         "h": 8
       },
@@ -1440,7 +1474,7 @@
       "description": "Débit entrant par serveur (toutes cartes sauf loopback). Un pic inhabituel peut signaler un transfert massif ou une attaque.",
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 39,
         "w": 12,
         "h": 8
       },
@@ -1520,7 +1554,7 @@
       "description": "Nombre moyen de tâches en attente du processeur. À comparer au nombre de cœurs : au-delà, le serveur est saturé.",
       "gridPos": {
         "x": 12,
-        "y": 32,
+        "y": 39,
         "w": 12,
         "h": 8
       },
@@ -1601,7 +1635,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 40,
+        "y": 47,
         "w": 24,
         "h": 1
       }
@@ -1612,7 +1646,7 @@
       "title": "",
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 48,
         "w": 24,
         "h": 3
       },
@@ -1629,7 +1663,7 @@
       "description": "Le démon d'analyse répond-il ? (métrique clamav_up, mise à jour toutes les 5 min par cron).",
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -1713,7 +1747,7 @@
       "description": "Le processus de protection à l'accès tourne-t-il ?",
       "gridPos": {
         "x": 3,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -1797,7 +1831,7 @@
       "description": "Le service de mise à jour des signatures est-il actif ?",
       "gridPos": {
         "x": 6,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -1881,7 +1915,7 @@
       "description": "Temps écoulé depuis la dernière mise à jour de la base « daily ». 🟢 < 24 h · 🟠 24-48 h · 🔴 > 48 h (alerte SignaturesClamAVObsoletes).",
       "gridPos": {
         "x": 9,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -1955,7 +1989,7 @@
       "description": "Nombre total de signatures de virus chargées (main + daily + bytecode).",
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -2021,7 +2055,7 @@
       "description": "Numéro de version de la base daily : il augmente à chaque mise à jour.",
       "gridPos": {
         "x": 15,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -2086,7 +2120,7 @@
       "description": "Date de fin de la dernière analyse complète planifiée (cron, dimanche 2 h).",
       "gridPos": {
         "x": 18,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -2151,7 +2185,7 @@
       "description": "Fichiers infectés trouvés lors de la dernière analyse hebdomadaire (sur le nombre de fichiers analysés, visible au survol).",
       "gridPos": {
         "x": 21,
-        "y": 44,
+        "y": 51,
         "w": 3,
         "h": 4
       },
@@ -2220,7 +2254,7 @@
       "description": "Chaque barre = fichiers détectés comme infectés, par mécanisme (clamd = analyse à la demande, clamonacc = temps réel, scan-hebdo = analyse planifiée). Source : journaux ClamAV via Loki.",
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 55,
         "w": 12,
         "h": 8
       },
@@ -2295,7 +2329,7 @@
       "description": "Nombre de bases téléchargées par freshclam. Des barres régulières = mises à jour fonctionnelles. 🟠 « Moteur à mettre à jour » : freshclam signale qu'une version plus récente du logiciel ClamAV existe (les signatures, elles, sont à jour). 🔴 Erreurs : échec de téléchargement.",
       "gridPos": {
         "x": 12,
-        "y": 48,
+        "y": 55,
         "w": 12,
         "h": 8
       },
@@ -2436,7 +2470,7 @@
       "description": "Lignes « FOUND » des journaux ClamAV : chemin du fichier et nom de la menace.",
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 63,
         "w": 24,
         "h": 7
       },
@@ -2475,7 +2509,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 70,
         "w": 24,
         "h": 1
       }
@@ -2486,7 +2520,7 @@
       "title": "",
       "gridPos": {
         "x": 0,
-        "y": 64,
+        "y": 71,
         "w": 24,
         "h": 6
       },
@@ -2503,7 +2537,7 @@
       "description": "Volume d'alertes Wazuh dans le temps, empilé par gravité. Une barre rouge = un événement critique à investiguer.",
       "gridPos": {
         "x": 0,
-        "y": 70,
+        "y": 77,
         "w": 16,
         "h": 8
       },
@@ -2644,7 +2678,7 @@
       "description": "Répartition des alertes de la période entre les machines surveillées (agents Wazuh).",
       "gridPos": {
         "x": 16,
-        "y": 70,
+        "y": 77,
         "w": 8,
         "h": 8
       },
@@ -2705,7 +2739,7 @@
       "description": "Score de durcissement mesuré par Wazuh (Security Configuration Assessment) par rapport au référentiel CIS. 🔴 < 40 % · 🟠 40-60 % · 🟢 > 60 %. Il progresse quand on applique les recommandations (script cis-harden.sh).",
       "gridPos": {
         "x": 0,
-        "y": 78,
+        "y": 85,
         "w": 8,
         "h": 8
       },
@@ -2778,7 +2812,7 @@
       "description": "Classement des alertes selon la matrice MITRE ATT&CK (étape d'une attaque : accès initial, persistance, élévation de privilèges…).",
       "gridPos": {
         "x": 8,
-        "y": 78,
+        "y": 85,
         "w": 8,
         "h": 8
       },
@@ -2842,7 +2876,7 @@
       "description": "Comptes visés par des connexions refusées. Un compte inconnu (ex. « admin », « test ») = tentative d'intrusion.",
       "gridPos": {
         "x": 16,
-        "y": 78,
+        "y": 85,
         "w": 8,
         "h": 8
       },
@@ -2910,7 +2944,7 @@
       "description": "Les règles Wazuh qui ont produit le plus d'alertes sur la période (hors contrôles CIS individuels, résumés dans le panneau Conformité CIS). Utile pour repérer le « bruit » (à ajuster) et les vrais problèmes.",
       "gridPos": {
         "x": 0,
-        "y": 86,
+        "y": 93,
         "w": 14,
         "h": 9
       },
@@ -3088,7 +3122,7 @@
       "description": "Alertes des règles personnalisées RedOne (1001xx) et du contrôle d'intégrité (FIM : fichier ajouté, modifié, supprimé).",
       "gridPos": {
         "x": 14,
-        "y": 86,
+        "y": 93,
         "w": 10,
         "h": 9
       },
@@ -3216,7 +3250,7 @@
       "description": "Fil des alertes moyennes et critiques, la plus récente en haut. Cliquer sur une ligne affiche le détail complet (JSON Wazuh : MITRE, conformité RGPD/PCI, journal d'origine).",
       "gridPos": {
         "x": 0,
-        "y": 95,
+        "y": 102,
         "w": 24,
         "h": 10
       },
@@ -3255,7 +3289,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 105,
+        "y": 112,
         "w": 24,
         "h": 1
       }
@@ -3267,7 +3301,7 @@
       "description": "Règles Prometheus en état « firing » (fichier redone-alerts.yml). Vide = tout va bien.",
       "gridPos": {
         "x": 0,
-        "y": 106,
+        "y": 113,
         "w": 12,
         "h": 7
       },
@@ -3381,7 +3415,7 @@
       "title": "Mode d'emploi",
       "gridPos": {
         "x": 12,
-        "y": 106,
+        "y": 113,
         "w": 12,
         "h": 7
       },

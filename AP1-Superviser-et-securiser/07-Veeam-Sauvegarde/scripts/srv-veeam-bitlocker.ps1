@@ -2,6 +2,15 @@
 # Clés de récupération sauvegardées dans l'Active Directory (objet ordinateur SRV-VEEAM)
 $ErrorActionPreference = 'Stop'
 Start-Sleep 20
+# Garde-fou (incident du 03/12/2026) : une VM clonée depuis le modèle Windows démarrait avec
+# "device locate=\WINDOWS". Une fois C: chiffré, le gestionnaire de démarrage ne trouve plus
+# Windows -> réparation automatique en boucle. On fige le démarrage sur la partition C: avant de chiffrer.
+foreach ($e in 'device', 'osdevice') {
+  if ((bcdedit /enum '{current}' | Select-String "^$e\s") -match 'locate') {
+    bcdedit /set '{current}' $e partition=C: | Out-Null
+    "BCD : $e corrigé (locate -> partition=C:)"
+  }
+}
 # Volume système : protecteur TPM + mot de passe de récupération
 $c = Get-BitLockerVolume C:
 if ($c.VolumeStatus -eq 'FullyDecrypted') {

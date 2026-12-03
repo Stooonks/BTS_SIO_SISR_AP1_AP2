@@ -1,6 +1,6 @@
 # Plan de reprise d'activité (PRA) – site pilote RedOne
 
-Ce document dit **qui fait quoi, dans quel ordre**, quand un élément de l'infrastructure tombe. Il s'appuie sur la sauvegarde décrite dans l'AP2, [§ 5](../AP1-Superviser-et-securiser/README.md) : Veeam Agent vers SRV-VEEAM, puis copie chiffrée sur le TrueNAS.
+Ce document dit **qui fait quoi, dans quel ordre**, quand un élément de l'infrastructure tombe. Il s'appuie sur la sauvegarde décrite dans l'AP1 ([Veeam](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/README.md), [TrueNAS](../AP1-Superviser-et-securiser/08-TrueNAS/README.md)) : Veeam Agent vers SRV-VEEAM, puis copie chiffrée sur le TrueNAS, protégée par des snapshots.
 
 | Version | Date | Auteur | Objet |
 |---|---|---|---|
@@ -12,13 +12,13 @@ Ce document dit **qui fait quoi, dans quel ordre**, quand un élément de l'infr
 
 | Service | Machine(s) | Criticité | RTO visé (durée d'interruption maximale) | RPO (perte de données maximale) |
 |---|---|---|---|---|
-| Authentification, DNS, DHCP | SRV-AD, SRV-AD2 | **Vitale** : sans elle, personne ne travaille | **0** grâce au 2ᵉ contrôleur ; 2 h pour reconstruire le contrôleur perdu | 24 h |
+| Authentification, DNS | SRV-AD, SRV-AD2 | **Vitale** : sans elle, personne ne travaille | **0** grâce au 2ᵉ contrôleur ; 2 h pour reconstruire le contrôleur perdu | 24 h |
 | Partage de fichiers `\\REDONE\Partages` (lecteur Z:) | SRV-AD | **Haute** : données métier et de santé | 1 h (fichiers) ; 4 h (serveur complet) | 24 h |
 | Sauvegarde | SRV-VEEAM, TrueNAS | Haute : protège tout le reste | 4 h | sans objet |
 | Support et parc | SRV-GLPI | Moyenne | 1 jour ouvré | 24 h |
 | Supervision et sécurité | SRV-SUPERVISION, SRV-ZABBIX, SRV-WAZUH | Moyenne : le SI fonctionne sans, mais « en aveugle » | 1 jour ouvré | historique perdu acceptable |
 
-> **Mesuré le 26/11/2026** : la restauration d'un fichier du partage a pris **2 min 24 s** (AP2, [§ 5.7](../AP1-Superviser-et-securiser/README.md)).
+> **Mesuré le 26/11/2026** : la restauration d'un fichier du partage a pris **2 min 24 s** ([AP1 – Veeam](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/README.md#3-le-test-de-restauration)).
 
 ---
 
@@ -41,8 +41,9 @@ Une panne est normalement repérée par la supervision avant les utilisateurs :
 
 | Signal | Où le voir |
 |---|---|
+| **Toute alerte importante** | Grafana, page d'accueil : bandeau **🚨 Alertes en cours** (serveur injoignable, sauvegarde en retard ou en échec, disque plein) |
 | Machine qui ne répond plus au ping, agent indisponible | Grafana, dashboard *RedOne – Zabbix* : panneaux « Ping » et « Agent Zabbix » |
-| Sauvegarde en échec ou absente depuis plus de 26 h | Grafana, section « 💾 Sauvegardes Veeam » ; problème Zabbix |
+| Sauvegarde en échec ou absente depuis plus de 26 h, ou SRV-VEEAM muet | Grafana, section « 💾 Sauvegardes Veeam » et bandeau d'alertes ; problème Zabbix |
 | Attaque (force brute, fichier modifié, virus) | Dashboard Wazuh ; la **réponse active** bloque déjà l'IP de l'attaquant pendant 10 min |
 | Signalement d'un utilisateur | Ticket GLPI |
 
@@ -55,10 +56,10 @@ En cas de panne générale (salle serveur, hôte Proxmox), redémarrer **dans ce
 | Ordre | Élément | Vérification avant de continuer |
 |---|---|---|
 | 1 | Hôte Proxmox `192.168.100.2` et stockage | Interface web accessible, stockage `Raid5-VMs` en ligne |
-| 2 | pfSense (VM 100) | `ping 10.2.1.1` depuis un serveur |
+| 2 | pfSense (VM 100) | `ping 10.2.1.1` depuis un serveur (il distribue aussi les adresses DHCP du VLAN 200) |
 | 3 | **SRV-AD** (VM 105) puis **SRV-AD2** (VM 206) | `nslookup srv-ad.redone.local` répond ; `dcdiag /q` sans erreur |
 | 4 | TrueNAS (VM 205) | partage `copie-veeam` accessible |
-| 5 | SRV-VEEAM (VM 211) | partage `\\SRV-VEEAM\Sauvegardes` accessible ; `S:` déverrouillé (BitLocker, automatique) |
+| 5 | SRV-VEEAM (VM 211) | partage `\\SRV-VEEAM\Sauvegardes` accessible ; `S:` déverrouillé (BitLocker, automatique). **S'il part en « Réparation automatique »** : récupérer la clé BitLocker dans l'AD (ordinateur SRV-VEEAM, onglet *Récupération BitLocker*), voir l'[incident du 03/12/2026](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/README.md#4-incident-réel-du-03122026--panne-de-srv-veeam) |
 | 6 | SRV-GLPI (VM 208) | `https://192.168.100.208` affiche la connexion |
 | 7 | SRV-WAZUH, SRV-ZABBIX, SRV-SUPERVISION (VM 209, 210, 204) | dashboards accessibles, tous les agents « Active » |
 | 8 | Postes de travail | ouverture de session d'un utilisateur test, lecteur Z: monté |
@@ -105,10 +106,10 @@ Les contrôleurs de domaine passent **avant** tout le reste : les autres serveur
 Les serveurs de production fonctionnent. Seule la protection est perdue. **RTO : 4 h.**
 
 1. Réinstaller une VM Windows Server, la joindre au domaine sous le nom **SRV-VEEAM** (`10.2.1.53`).
-2. Ajouter un disque de 300 Go (`S:`), le chiffrer avec BitLocker ([`srv-veeam-bitlocker.ps1`](../AP1-Superviser-et-securiser/scripts/sauvegarde/srv-veeam-bitlocker.ps1)).
-3. Recréer le partage `Sauvegardes` (chiffrement SMB, droits pour `REDONE$`, `SRV-AD2$` et les admins du domaine).
-4. **Recopier les sauvegardes depuis le TrueNAS** : `robocopy \\truenas.redone.local\copie-veeam S:\Sauvegardes /E`.
-5. Recréer la tâche de copie nocturne ([`srv-veeam-copie-truenas.ps1`](../AP1-Superviser-et-securiser/scripts/sauvegarde/srv-veeam-copie-truenas.ps1)).
+2. Ajouter un disque de 300 Go (`S:`), le chiffrer avec BitLocker ([`srv-veeam-bitlocker.ps1`](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/scripts/srv-veeam-bitlocker.ps1)).
+3. Recréer le partage `Sauvegardes` (chiffrement SMB, droits pour `REDONE$`, `SRV-AD2$`, `POSTE-1$`, `POSTE-2$` et les admins du domaine).
+4. **Recopier les sauvegardes depuis le TrueNAS** : `robocopy \\truenas.redone.local\copie-veeam S:\Sauvegardes /E`. Si la copie est elle-même abîmée, restaurer d'abord un **snapshot** du dataset dans l'interface TrueNAS.
+5. Recréer la tâche de copie nocturne ([`srv-veeam-copie-truenas.ps1`](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/scripts/srv-veeam-copie-truenas.ps1)).
 6. Lancer une sauvegarde manuelle depuis chaque contrôleur et vérifier son succès dans Grafana.
 
 ### Scénario D – Perte d'un serveur Linux (GLPI, Wazuh, Zabbix, supervision)
@@ -117,19 +118,19 @@ Les serveurs de production fonctionnent. Seule la protection est perdue. **RTO :
 
 | Serveur | Reconstruction | Données à récupérer |
 |---|---|---|
-| SRV-GLPI | installation Debian, puis [`install.sh`](../AP1-Superviser-et-securiser/scripts/glpi/install.sh), [`config.sql`](../AP1-Superviser-et-securiser/scripts/glpi/config.sql) et [`referentiel.sql`](../AP1-Superviser-et-securiser/scripts/glpi/referentiel.sql) | **base GLPI** : dernier dump produit par [`glpi-backup.sh`](../AP1-Superviser-et-securiser/scripts/glpi/glpi-backup.sh) |
-| SRV-ZABBIX | installation Zabbix 7.0 LTS, puis [`zabbix-config.py`](../AP1-Superviser-et-securiser/scripts/supervision/zabbix-config.py) (hôtes, modèles, déclencheurs) | historique : perte acceptable |
-| SRV-SUPERVISION | Prometheus, Loki, Alloy, Grafana, puis les fichiers de [`AP2/supervision/`](../AP1-Superviser-et-securiser/scripts/supervision/) | tableaux de bord : regénérés par les scripts |
-| SRV-WAZUH | installation Wazuh 4.x, puis les scripts de [`AP2/securite/`](../AP1-Superviser-et-securiser/scripts/securite/) et [`AP2/rgpd/`](../AP1-Superviser-et-securiser/scripts/) ; **réenrôler les agents** | alertes : perte acceptable, rétention de 180 j |
+| SRV-GLPI | installation Debian, puis [`install.sh`](../AP1-Superviser-et-securiser/02-GLPI/scripts/install.sh), [`config.sql`](../AP1-Superviser-et-securiser/02-GLPI/scripts/config.sql) et [`referentiel.sql`](../AP1-Superviser-et-securiser/02-GLPI/scripts/referentiel.sql) | **base GLPI** : dernier export produit par [`glpi-backup.sh`](../AP1-Superviser-et-securiser/02-GLPI/scripts/glpi-backup.sh) |
+| SRV-ZABBIX | installation Zabbix 7.0 LTS ([`zabbix-setup.sh`](../AP1-Superviser-et-securiser/03-Zabbix/scripts/zabbix-setup.sh)), puis [`zabbix-config.py`](../AP1-Superviser-et-securiser/03-Zabbix/scripts/zabbix-config.py) (hôtes, modèles, déclencheurs) | historique : perte acceptable |
+| SRV-SUPERVISION | Prometheus, Loki, Alloy, Grafana, puis les fichiers de [`04-Grafana-Prometheus-Loki/scripts`](../AP1-Superviser-et-securiser/04-Grafana-Prometheus-Loki/scripts/) et [`06-ClamAV/scripts`](../AP1-Superviser-et-securiser/06-ClamAV/scripts/) | tableaux de bord : regénérés par les scripts |
+| SRV-WAZUH | installation Wazuh 4.x, puis les scripts de [`05-Wazuh/scripts`](../AP1-Superviser-et-securiser/05-Wazuh/scripts/) ; **réenrôler les agents** | alertes : perte acceptable, rétention de 180 j |
 
-Dans tous les cas, appliquer ensuite le pare-feu ([`linux-firewall.sh`](../AP1-Superviser-et-securiser/scripts/securite/linux-firewall.sh)) et la bannière SSH ([`ssh-banniere.sh`](../AP1-Superviser-et-securiser/scripts/securite/ssh-banniere.sh)).
+Dans tous les cas, appliquer ensuite le pare-feu ([`linux-firewall.sh`](../AP1-Superviser-et-securiser/09-Pare-feux-et-certificats/scripts/linux-firewall.sh)) et la bannière SSH ([`ssh-banniere.sh`](../AP1-Superviser-et-securiser/09-Pare-feux-et-certificats/scripts/ssh-banniere.sh)).
 
 ### Scénario E – Attaque par rançongiciel
 
 1. **Isoler** : couper la carte réseau des machines touchées dans Proxmox (*Hardware → Network Device → Disconnect*). **Ne pas les éteindre**, pour garder les traces en mémoire.
 2. **Identifier** l'étendue et l'heure de début dans Wazuh (FIM, alertes antivirus, connexions anormales).
 3. **Prévenir le DPO** : des données de santé sont peut-être touchées, avec une notification CNIL sous 72 h.
-4. **Vérifier les sauvegardes** : choisir un point de restauration **antérieur** au début de l'attaque. La copie TrueNAS est sur un dataset séparé, avec un compte dédié inconnu des serveurs de production : elle sert de dernier recours si le dépôt SRV-VEEAM est lui aussi chiffré.
+4. **Vérifier les sauvegardes** : choisir un point de restauration **antérieur** au début de l'attaque. La copie TrueNAS est sur un dataset séparé, avec un compte dédié inconnu des serveurs de production. Si le dépôt SRV-VEEAM est lui aussi chiffré, la copie miroir de la nuit a pu recopier les fichiers chiffrés : on revient alors au **snapshot ZFS** du jour d'avant l'attaque (gardés 7 jours, impossibles à modifier depuis le réseau).
 5. **Restaurer** les machines touchées (scénario B, restauration complète) ou les fichiers (scénario A).
 6. **Changer les mots de passe** des comptes administrateurs et de service avant de reconnecter les machines au réseau.
 7. Reconnecter, surveiller de près pendant 48 h, puis rédiger un retour d'expérience.
@@ -161,5 +162,6 @@ Un PRA non testé ne vaut rien. Il est rejoué **au moins une fois par an**, et 
 | Date | Scénario | Résultat | RTO mesuré |
 |---|---|---|---|
 | 26/11/2026 | A – restauration d'un fichier du partage | ✅ fichier restauré intact (taille, date, contenu) | 2 min 24 s |
+| 03/12/2026 | **Incident réel** – SRV-VEEAM ne démarre plus (disque BitLocker, démarrage en `locate=`) | ✅ clé récupérée dans l'AD, démarrage corrigé, sauvegardes relancées avec succès. ⚠️ Panne restée 6 jours inaperçue → bandeau d'alertes ajouté dans Grafana | réparation ≈ 1 h 30 (détection : 6 jours) |
 | *à planifier* | B – restauration complète d'un contrôleur de domaine dans une VM de test isolée | | |
 | *à planifier* | C – reconstruction du dépôt depuis le TrueNAS | | |
