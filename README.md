@@ -67,7 +67,7 @@ flowchart TB
 | POSTE-1 | 112 | Windows 10 Pro | `.11` (fixe) | – | Poste utilisateur du domaine |
 | POSTE-2 | 203 | Windows 10 Pro | `.15` (DHCP) | – | Poste utilisateur du domaine |
 | SRV-GLPI | 208 | Debian 13 | `.50` | `.208` | Inventaire du parc et tickets de support |
-| SRV-SUPERVISION | 204 | Debian 13 | `.3` | `.204` | Tableaux de bord Grafana, métriques Prometheus, journaux Loki, antivirus ClamAV |
+| SRV-SUPERVISION *(nom dans Proxmox : `Debian`)* | 204 | Debian 13 | `.3` | `.204` | Tableaux de bord Grafana, métriques Prometheus, journaux Loki, antivirus ClamAV |
 | SRV-ZABBIX | 210 | Debian 13 | `.52` | `.210` | Surveille toutes les machines et déclenche les alertes |
 | SRV-WAZUH | 209 | Debian 13 | `.51` | `.209` | SIEM : analyse les journaux de sécurité et détecte les attaques |
 | TrueNAS | 205 | TrueNAS 25.10.1 | `.7` | – | Stockage : 2ᵉ copie chiffrée des sauvegardes |
