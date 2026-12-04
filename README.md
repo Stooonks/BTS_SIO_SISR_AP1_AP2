@@ -60,7 +60,7 @@ flowchart TB
 
 | Machine | VM Proxmox | Système | VLAN 200 `10.2.1.0/24` | Salle `192.168.100.0/24` | Rôle en une phrase |
 |---|---|---|---|---|---|
-| pfSense | 100 | pfSense | `.1` | `.1` | Pare-feu et passerelle : relie Internet, la salle et le VLAN 200 ; **distribue les adresses (DHCP)** du VLAN 200 |
+| pfSense *(fourni par l'école, non administré par moi)* | 100 | pfSense | `.1` | `.1` | Pare-feu et passerelle : relie Internet, la salle et le VLAN 200 ; **distribue les adresses (DHCP)** du VLAN 200 |
 | SRV-AD *(nom Windows : `REDONE`)* | 105 | Windows Server 2022 | `.10` | – | Annuaire (comptes, groupes, GPO), DNS, autorité de certification |
 | SRV-AD2 | 206 | Windows Server 2022 | `.9` | – | 2ᵉ contrôleur de domaine : prend le relais si SRV-AD tombe |
 | SRV-VEEAM | 211 | Windows Server 2025 | `.53` | `.211` | Reçoit les sauvegardes Veeam et les recopie sur le TrueNAS |
