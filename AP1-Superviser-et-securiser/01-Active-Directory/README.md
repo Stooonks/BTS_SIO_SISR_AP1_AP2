@@ -65,7 +65,7 @@ flowchart LR
 
 Les postes ont les **deux** DNS : si SRV-AD tombe, les utilisateurs continuent à se connecter grâce à SRV-AD2.
 
-> ℹ️ Le DHCP du VLAN 200 est assuré par le **pfSense** (`10.2.1.1`), pas par l'AD. Le rôle DHCP est installé sur SRV-AD mais n'a aucune étendue.
+> ℹ️ Toutes les machines du VLAN 200 ont une **adresse IP fixe** (serveurs et postes) ; aucune ne dépend d’un DHCP. Le rôle DHCP est installé sur SRV-AD mais n'a aucune étendue.
 
 ## 5. Mise en place, étape par étape
 

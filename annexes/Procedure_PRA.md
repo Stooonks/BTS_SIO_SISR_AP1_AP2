@@ -56,7 +56,7 @@ En cas de panne générale (salle serveur, hôte Proxmox), redémarrer **dans ce
 | Ordre | Élément | Vérification avant de continuer |
 |---|---|---|
 | 1 | Hôte Proxmox `192.168.100.2` et stockage | Interface web accessible, stockage `Raid5-VMs` en ligne |
-| 2 | pfSense de l'école | `ping 10.2.1.1` depuis un serveur (il distribue aussi les adresses DHCP du VLAN 200) |
+| 2 | pfSense de l'école | `ping 10.2.1.1` depuis un serveur |
 | 3 | **SRV-AD** puis **SRV-AD2** | `nslookup srv-ad.redone.local` répond ; `dcdiag /q` sans erreur |
 | 4 | TrueNAS (VM 205) | partage `copie-veeam` accessible |
 | 5 | SRV-VEEAM (VM 211) | partage `\\SRV-VEEAM\Sauvegardes` accessible ; `S:` déverrouillé (BitLocker, automatique). **S'il part en « Réparation automatique »** : récupérer la clé BitLocker dans l'AD (ordinateur SRV-VEEAM, onglet *Récupération BitLocker*), voir l'[incident du 03/12/2026](../AP1-Superviser-et-securiser/07-Veeam-Sauvegarde/README.md#4-incident-réel-du-03122026--panne-de-srv-veeam) |
