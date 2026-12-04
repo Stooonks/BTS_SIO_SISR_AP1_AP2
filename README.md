@@ -61,13 +61,13 @@ flowchart TB
 | Machine | VM Proxmox | Système | VLAN 200 `10.2.1.0/24` | Salle `192.168.100.0/24` | Rôle en une phrase |
 |---|---|---|---|---|---|
 | pfSense *(fourni par l'école, non administré par moi)* | *école* | pfSense | `.1` | `.1` | Pare-feu et passerelle : relie Internet, la salle et le VLAN 200 ; **distribue les adresses (DHCP)** du VLAN 200 |
-| SRV-AD *(nom Windows : `REDONE`)* | *fournie* | Windows Server 2022 | `.10` | – | Annuaire (comptes, groupes, GPO), DNS, autorité de certification |
+| SRV-AD *(nom Windows : `REDONE`)* | 200 | Windows Server 2022 | `.10` | – | Annuaire (comptes, groupes, GPO), DNS, autorité de certification |
 | SRV-AD2 | 206 | Windows Server 2022 | `.9` | – | 2ᵉ contrôleur de domaine : prend le relais si SRV-AD tombe |
 | SRV-VEEAM | 211 | Windows Server 2025 | `.53` | `.211` | Reçoit les sauvegardes Veeam et les recopie sur le TrueNAS |
-| POSTE-1 | *fournie* | Windows 10 Pro | `.11` (fixe) | – | Poste utilisateur du domaine |
+| POSTE-1 | 201 | Windows 10 Pro | `.11` (fixe) | – | Poste utilisateur du domaine |
 | POSTE-2 | 203 | Windows 10 Pro | `.15` (DHCP) | – | Poste utilisateur du domaine |
 | SRV-GLPI | 208 | Debian 13 | `.50` | `.208` | Inventaire du parc et tickets de support |
-| SRV-SUPERVISION *(nom dans Proxmox : `Debian`)* | 204 | Debian 13 | `.3` | `.204` | Tableaux de bord Grafana, métriques Prometheus, journaux Loki, antivirus ClamAV |
+| SRV-SUPERVISION | 204 | Debian 13 | `.3` | `.204` | Tableaux de bord Grafana, métriques Prometheus, journaux Loki, antivirus ClamAV |
 | SRV-ZABBIX | 210 | Debian 13 | `.52` | `.210` | Surveille toutes les machines et déclenche les alertes |
 | SRV-WAZUH | 209 | Debian 13 | `.51` | `.209` | SIEM : analyse les journaux de sécurité et détecte les attaques |
 | TrueNAS | 205 | TrueNAS 25.10.1 | `.7` | – | Stockage : 2ᵉ copie chiffrée des sauvegardes |
