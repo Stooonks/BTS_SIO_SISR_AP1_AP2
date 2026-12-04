@@ -9,7 +9,7 @@
 | **Serveur** | **SRV-GLPI** – Debian 13 – `10.2.1.50` / `192.168.100.208` |
 | **Logiciel** | GLPI **12.0.2**, Apache (HTTPS), base MariaDB |
 | **Accès** | `https://192.168.100.208` |
-| **Contenu au 03/12/2026** | 9 ordinateurs, 2 matériels réseau, 34 utilisateurs, 5 tickets, 21 catégories, 6 lieux, 9 groupes |
+| **Contenu au 04/12/2026** | 10 ordinateurs (les 10 VM), 2 matériels réseau (pfSense de l'école, routeur R-REDONE), 34 utilisateurs (26 importés de l'AD par LDAP + 8 comptes locaux GLPI, dont 4 comptes par défaut désactivés), 5 tickets, 21 catégories, 6 lieux, 9 groupes |
 
 ---
 
@@ -51,7 +51,7 @@ GLPI a été installé sur un serveur Debian dédié, SRV-GLPI (`10.2.1.50`, et 
 
 **Étape 4 – Créer le référentiel RedOne.** `referentiel.sql` crée les 6 lieux, les 9 groupes de techniciens et les 21 catégories de tickets, ainsi que les règles d'attribution : quand un ticket est créé dans une catégorie, il est envoyé automatiquement au groupe qui la traite (par exemple, une demande de développement part au service Développement).
 
-**Étape 5 – Renseigner le parc.** Les 9 ordinateurs et les 2 matériels réseau de l'infrastructure ont été enregistrés, avec leur lieu.
+**Étape 5 – Renseigner le parc.** Les 10 VM de l'infrastructure (ordinateurs) et les 2 matériels réseau (le pfSense de l'école et le routeur R-REDONE) sont enregistrés, avec leur lieu, leur rôle et leur adresse IP.
 
 **Étape 6 – Protéger l'administration.** La réauthentification est demandée pour les zones sensibles de l'administration de GLPI. `gw-admin.sh` limite l'accès d'administration au seul poste `192.168.100.141`.
 
@@ -82,11 +82,11 @@ GLPI a été installé sur un serveur Debian dédié, SRV-GLPI (`10.2.1.50`, et 
 
 ### Le parc d'ordinateurs
 ![Parc d'ordinateurs](captures/glpi_05_parc_ordinateurs.jpg)
-*Serveurs et postes de l'infrastructure RedOne.*
+*Capture du 19/11/2026. Depuis le 04/12/2026, le parc compte les 10 VM : les deux postes s'appellent POSTE-1 et POSTE-2 comme dans l'AD, SRV-ZABBIX, SRV-WAZUH et SRV-VEEAM ont été ajoutés, et les deux portables de démonstration sont à la corbeille.*
 
 ### Les matériels réseau
 ![Matériels réseau](captures/glpi_06_materiels_reseau.jpg)
-*Le pfSense et le routeur Cisco R-REDONE.*
+*Capture du 19/11/2026. Depuis le 04/12/2026 : le pfSense de l'école (non administré par moi) et le routeur Cisco R-REDONE ; la borne Wi-Fi de démonstration est à la corbeille.*
 
 ### Les catégories de tickets
 ![Catégories ITIL](captures/glpi_07_categories_itil.jpg)

@@ -78,18 +78,18 @@ T_LINUX, T_WIN, T_ICMP, T_ZBX = (tpl('Linux by Zabbix agent'), tpl('Windows by Z
 HOTES = [
     # nom, ip, groupe, modèles, agent ?, description
     ('SRV-ZABBIX', '127.0.0.1', 'RedOne/Serveurs Linux', [T_LINUX, T_ZBX], True,
-     'VM 210 - serveur Zabbix 7.0 LTS (10.2.1.52 / 192.168.100.210)'),
+     'serveur Zabbix 7.0 LTS (10.2.1.52 / 192.168.100.210)'),
     ('SRV-SUPERVISION', '10.2.1.3', 'RedOne/Serveurs Linux', [T_LINUX, T_ICMP], True,
-     'VM 204 - Prometheus, Grafana, Loki, ClamAV (10.2.1.3 / 192.168.100.204)'),
-    ('SRV-GLPI', '10.2.1.50', 'RedOne/Serveurs Linux', [T_LINUX, T_ICMP], True, 'VM 208 - GLPI 12 (gestion de parc, tickets)'),
-    ('SRV-WAZUH', '10.2.1.51', 'RedOne/Serveurs Linux', [T_LINUX, T_ICMP], True, 'VM 209 - Wazuh 4.14 (SIEM)'),
-    ('SRV-AD', '10.2.1.10', 'RedOne/Serveurs Windows', [T_WIN, T_ICMP], True, 'VM 105 - contrôleur de domaine REDONE (RedOne.local), DNS'),
-    ('SRV-AD2', '10.2.1.9', 'RedOne/Serveurs Windows', [T_WIN, T_ICMP], True, 'VM 206 - contrôleur de domaine secondaire'),
-    ('SRV-VEEAM', '10.2.1.53', 'RedOne/Serveurs Windows', [T_WIN, T_ICMP], True, 'VM 211 - Veeam, dépôt de sauvegarde SRV-VEEAM/Sauvegardes (10.2.1.53 / 192.168.100.211)'),
-    ('POSTE-1', '10.2.1.11', 'RedOne/Postes de travail', [T_WIN], True, 'VM 112 - poste Windows 11 joint au domaine'),
-    ('POSTE-2', '10.2.1.15', 'RedOne/Postes de travail', [T_WIN], True, 'VM 203 - poste Windows 11 joint au domaine'),
-    ('PFSENSE', '10.2.1.1', 'RedOne/Réseau et stockage', [T_ICMP], False, 'VM 100 (commune à la salle) - pare-feu / passerelle du VLAN 200'),
-    ('TRUENAS', '10.2.1.7', 'RedOne/Réseau et stockage', [T_ICMP], False, 'VM 205 - stockage (NAS)'),
+     'Prometheus, Grafana, Loki, ClamAV (10.2.1.3 / 192.168.100.204)'),
+    ('SRV-GLPI', '10.2.1.50', 'RedOne/Serveurs Linux', [T_LINUX, T_ICMP], True, 'GLPI 12 (gestion de parc, tickets)'),
+    ('SRV-WAZUH', '10.2.1.51', 'RedOne/Serveurs Linux', [T_LINUX, T_ICMP], True, 'Wazuh 4.14 (SIEM)'),
+    ('SRV-AD', '10.2.1.10', 'RedOne/Serveurs Windows', [T_WIN, T_ICMP], True, 'contrôleur de domaine REDONE (RedOne.local), DNS'),
+    ('SRV-AD2', '10.2.1.9', 'RedOne/Serveurs Windows', [T_WIN, T_ICMP], True, 'contrôleur de domaine secondaire'),
+    ('SRV-VEEAM', '10.2.1.53', 'RedOne/Serveurs Windows', [T_WIN, T_ICMP], True, 'Veeam, dépôt de sauvegarde SRV-VEEAM/Sauvegardes (10.2.1.53 / 192.168.100.211)'),
+    ('POSTE-1', '10.2.1.11', 'RedOne/Postes de travail', [T_WIN], True, 'poste Windows 10 Pro joint au domaine'),
+    ('POSTE-2', '10.2.1.15', 'RedOne/Postes de travail', [T_WIN], True, 'poste Windows 10 Pro joint au domaine'),
+    ('PFSENSE', '10.2.1.1', 'RedOne/Réseau et stockage', [T_ICMP], False, "pfSense fourni par l'école - pare-feu / passerelle du VLAN 200"),
+    ('TRUENAS', '10.2.1.7', 'RedOne/Réseau et stockage', [T_ICMP], False, 'stockage (NAS)'),
 ]
 hid = {}
 for nom, ip, grp, tpls, agent, desc in HOTES:

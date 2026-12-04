@@ -11,7 +11,7 @@ VALUES ('AD RedOne', '10.2.1.10', 389, 'DC=RedOne,DC=local', 'CN=svc-glpi,CN=Use
   'memberof', '(&(objectClass=group))', 0, NULL,
   'mail', 'sn', 'givenname', 'telephonenumber', 'mobile', 'title',
   1, 1, 1, 0, 1000, 1, 0, 10,
-  'RedOne.local', 'Contrôleur de domaine RedOne.RedOne.local (VM 105). Renseigner le mot de passe du compte de service svc-glpi puis activer.', NOW(), NOW());
+  'RedOne.local', 'Contrôleur de domaine RedOne.RedOne.local. Renseigner le mot de passe du compte de service svc-glpi puis activer.', NOW(), NOW());
 
 -- Attribution automatique : groupe technique par catégorie
 UPDATE glpi_itilcategories c JOIN glpi_groups g ON g.name='Réseau & Système'

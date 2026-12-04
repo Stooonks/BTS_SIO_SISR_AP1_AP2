@@ -40,7 +40,7 @@ Les 9 captures de ce dossier, à la suite, avec ce qu'elles montrent.
 
 ![Parc d'ordinateurs](glpi_05_parc_ordinateurs.jpg)
 
-*Serveurs et postes de l'infrastructure RedOne.*
+*Capture du 19/11/2026. Depuis le 04/12/2026, le parc compte les 10 VM : les deux postes s'appellent POSTE-1 et POSTE-2 comme dans l'AD, SRV-ZABBIX, SRV-WAZUH et SRV-VEEAM ont été ajoutés, et les deux portables de démonstration sont à la corbeille.*
 
 ---
 
@@ -48,7 +48,7 @@ Les 9 captures de ce dossier, à la suite, avec ce qu'elles montrent.
 
 ![Matériels réseau](glpi_06_materiels_reseau.jpg)
 
-*Le pfSense et le routeur Cisco R-REDONE.*
+*Capture du 19/11/2026. Depuis le 04/12/2026 : le pfSense de l'école (non administré par moi) et le routeur Cisco R-REDONE ; la borne Wi-Fi de démonstration est à la corbeille.*
 
 ---
 
